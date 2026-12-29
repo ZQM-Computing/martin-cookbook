@@ -1,4 +1,4 @@
-# Martin Cookbook
+# Martin Cookbook — serve PostGIS vector tiles to web maps
 
 <!-- ZQM-START -->
 <!-- markdownlint-disable MD033 -->
@@ -11,9 +11,11 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+## Purpose and scope
+
 A **Martin cookbook** for serving vector tiles straight from PostGIS, with function sources and tile serving at scale. Patterns are drawn from the ZQM fleet's running Martin installs (1.15.0 on Node-1, 1.16.1 on Node-3, both verified `/catalog` and tile endpoints against Natural Earth tables in PostGIS) (as of Oct 2026; verify against the current fleet). It is intended for GIS engineers and web-mapping developers who want live vector tiles without a tile cache; validate each pattern against your own data, software versions, and operating environment before adopting it.
 
-## Repository role and status
+## Status
 
 **Status:** Active, public — first executable table-source pattern added. CI is configured to seed disposable PostGIS, launch pinned Martin 1.16.1, and smoke-test the catalog, TileJSON, and tile endpoint. A configured workflow is not evidence of a successful run; check the linked commit's Actions result for current execution status.
 

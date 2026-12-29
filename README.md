@@ -15,7 +15,7 @@ A **Martin cookbook** for serving vector tiles straight from PostGIS, with funct
 
 ## Repository role and status
 
-**Status:** Active, public — first executable table-source pattern added. The pinned-runtime CI smoke test is the evidence gate for catalog, TileJSON, and tile endpoint behavior.
+**Status:** Active, public — first executable table-source pattern added. CI is configured to seed disposable PostGIS, launch pinned Martin 1.16.1, and smoke-test the catalog, TileJSON, and tile endpoint. A configured workflow is not evidence of a successful run; check the linked commit's Actions result for current execution status.
 
 **What this repository is:** Martin patterns — Postgres table sources, function sources, tile endpoints, and service deployment.
 
@@ -37,7 +37,7 @@ Geospatial developers building web maps with MapLibre or similar clients, who wa
 
 | # | Example | Status | What it demonstrates |
 |---|---------|--------------------------|
-| 01 | [01-table-source](examples/01-table-source/README.md) | Implemented; CI validation pending | Explicit PostGIS table source; `/catalog`, TileJSON, and tile smoke test |
+| 01 | [01-table-source](examples/01-table-source/README.md) | Implemented; disposable PostGIS/Martin smoke test configured in CI | Explicit PostGIS table source; `/catalog`, TileJSON, and tile smoke test |
 | 02 | [02-function-source](examples/02-function-source/README.md) | Written — design-only, gate 1 target | Function sources for parameterized tiles (bbox, filters, simplification) |
 | 03 | [03-maplibre-client](examples/03-maplibre-client/README.md) | Written — design-only, gate 1 target | Consuming Martin tiles in a MapLibre GL JS map (see maplibre-cookbook) |
 | 04 | [04-service-deploy](examples/04-service-deploy/README.md) | Written — design-only, gate 1 target | Running Martin as a service with connection settings and health checks |

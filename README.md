@@ -28,6 +28,10 @@ Geospatial developers building web maps with MapLibre or similar clients, who wa
 
 **Standing:** This repository is maintained independently. Automated checks cover only the paths and environments configured in its workflows; they do not establish production readiness or operational certification.
 
+## Installation
+
+See [docs/installation.md](docs/installation.md) for software setup, platform prerequisites, and verification boundaries.
+
 ## Prerequisites
 
 - Martin 1.15.0 or 1.16.1 (note version-specific behavior: 1.15.0 rejects `--postgres`; 1.16.1 ignores the `srv` config key and takes CLI flags)

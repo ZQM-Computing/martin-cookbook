@@ -13,24 +13,8 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
-    services:
-      postgres:
-        image: postgis/postgis:16-3.5
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: test-only-password
-          POSTGRES_DB: martin_test
-        ports:
-          # Dynamic host port: zqm-linux runners share the host network
-          # namespace, so any fixed published port (5432, then 15432)
-          # collides with parallel jobs. Read the assigned port via
-          # job.services below.
-          - 5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d martin_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://postgres:test-only-password@127.0.0.1:55435/martin_test"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,13 +22,30 @@ jobs:
           python-version: "3.11"
       - name: Install test dependency
         run: python -m pip install 'psycopg[binary]==3.2.9'
+      - name: Install and start PostGIS 16 (PGDG apt, distinct port)
+        # No service container: docker.io layer pulls EOF from the
+        # zqm-linux runner network (CloudFront), and any fixed published
+        # port collides in the shared host network namespace. Apt
+        # packages on distinct port 55435 avoid both (scrapy/stripe
+        # pattern, 2026-12-31).
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ca-certificates curl postgresql-common
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error --location \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            --output /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-16 postgresql-client-16 postgresql-16-postgis-3
+          grep -qx "port = 55435" /etc/postgresql/16/main/postgresql.conf || echo "port = 55435" | sudo tee -a /etc/postgresql/16/main/postgresql.conf
+          sudo pg_ctlcluster 16 main start || sudo pg_ctlcluster 16 main restart
+          sudo -u postgres psql -p 55435 -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'postgres';"
+          sudo -u postgres psql -p 55435 -tAc "SELECT 1 FROM pg_database WHERE datname = 'martin_test'" | grep -q 1 || sudo -u postgres createdb -p 55435 martin_test
+          pg_isready -h localhost -p 55435 -U postgres -d martin_test
       - name: Seed disposable PostGIS fixture
-        env:
-          DATABASE_URL: "postgresql://postgres:test-only-password@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/martin_test"
         run: python tests/seed_database.py
       - name: Validate shell syntax for every example
         run: find examples tests -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
       - name: Test Martin catalog, TileJSON, and tile endpoint
-        env:
-          DATABASE_URL: "postgresql://postgres:test-only-password@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/martin_test"
         run: bash tests/smoke-test.sh

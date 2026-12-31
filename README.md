@@ -102,7 +102,7 @@ The workflow requests one catalog, one TileJSON document, and one tile for one s
 
 ### Security
 
-Use a dedicated read-only database role restricted to the intended schema/table and attributes. Keep `DATABASE_URL` outside committed configuration and logs. The test starts Martin on a listener bound to `0.0.0.0:13000` within its host-network container; this is a local smoke-test arrangement, not a safe public deployment default. Restrict network access to the listener and database, review tile-visible columns, and add authentication/authorization at an appropriate service boundary before exposing sensitive data. Do not use a database superuser for a deployed service.
+Use a dedicated read-only database role restricted to the intended schema/table and attributes. Keep `DATABASE_URL` outside committed configuration and logs. The test uses host networking so Martin can reach the disposable PostGIS database, but binds its listener to `127.0.0.1:13000` only. Do not change this to `0.0.0.0` for the local smoke test. Review tile-visible columns and add authentication/authorization at an appropriate service boundary before exposing sensitive data. Do not use a database superuser for a deployed service.
 
 ## Relationships
 

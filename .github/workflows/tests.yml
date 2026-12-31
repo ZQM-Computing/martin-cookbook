@@ -40,7 +40,7 @@ jobs:
           sudo apt-get install --yes postgresql-16 postgresql-client-16 postgresql-16-postgis-3
           grep -qx "port = 55435" /etc/postgresql/16/main/postgresql.conf || echo "port = 55435" | sudo tee -a /etc/postgresql/16/main/postgresql.conf
           sudo pg_ctlcluster 16 main start || sudo pg_ctlcluster 16 main restart
-          sudo -u postgres psql -p 55435 -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'postgres';"
+          sudo -u postgres psql -p 55435 -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'test-only-password';"
           sudo -u postgres psql -p 55435 -tAc "SELECT 1 FROM pg_database WHERE datname = 'martin_test'" | grep -q 1 || sudo -u postgres createdb -p 55435 martin_test
           pg_isready -h localhost -p 55435 -U postgres -d martin_test
       - name: Seed disposable PostGIS fixture
